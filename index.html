@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Będziesz moją Walentynką? 💕</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="locked" id="locked">
+            <div class="lock-icon">🔒</div>
+            <div class="countdown" id="countdown"></div>
+        </div>
+
+        <div class="puzzle-section" id="puzzleSection" style="display: none;">
+            <div class="calendar-mini" id="calendarMini"></div>
+            <h2>Dzień <span id="dayNumber"></span> - Powodzenia!✨</h2>
+            <div class="puzzle-box">
+                <p id="puzzleQuestion"></p>
+                <div id="imagePuzzleContainer" class="image-puzzle-container" style="display: none;">
+                    <div id="imagePuzzle" class="image-puzzle" aria-label="Puzzle obrazka"></div>
+                    <p class="puzzle-note">Kliknij dwa kafelki, aby je zamienić.</p>
+                    <div class="image-puzzle-actions">
+                        <button class="submit-btn small" id="shufflePuzzleBtn" onclick="shuffleImagePuzzle()">Wymieszaj</button>
+                        <button class="submit-btn small" id="resetPuzzleBtn" onclick="resetImagePuzzle()" style="display: none;">Reset</button>
+                    </div>
+                </div>
+                <div id="quizContainer" class="quiz-container" style="display: none;">
+                    <div id="quizQuestion" class="quiz-question"></div>
+                    <div id="quizOptions" class="quiz-options"></div>
+                    <button class="submit-btn" id="quizSubmitBtn" onclick="checkQuiz()">Sprawdź odpowiedź</button>
+                </div>
+                <div id="hiddenObjectsContainer" class="hidden-objects-container" style="display: none;">
+                    <p class="hidden-objects-info">Kliknij na serduszka aby je znaleźć! <span id="foundCount">0</span>/10 znalezionych</p>
+                    <div id="hiddenObjectsImage" class="hidden-objects-image"></div>
+                </div>
+                <div id="morseContainer" class="morse-container" style="display: none;">
+                    <p class="morse-title">Kod Morsa do odszyfrowania:</p>
+                    <div id="morseCode" class="morse-code"></div>
+                    <img src="data/kod_morsa.jpg" alt="Ściąga kodu Morse'a" class="morse-cheatsheet" />
+                </div>
+                <div id="kissGameContainer" class="kiss-game-container" style="display: none;">
+                    <div class="kiss-game-header">
+                        <span>⏱️ <span id="kissTime">20</span>s</span>
+                        <span>💋 <span id="kissScore">0</span>/<span id="kissTarget">15</span></span>
+                        <span>💔 <span id="kissMisses">0</span></span>
+                    </div>
+                    <div id="kissGameArea" class="kiss-game-area" aria-label="Gra w łapanie buziaków"></div>
+                    <button class="submit-btn small" id="kissStartBtn" onclick="startKissGame()">Start</button>
+                </div>
+                <div id="memoryGameContainer" class="memory-game-container" style="display: none;">
+                    <p class="memory-game-info">Kliknij dwa kafelki. Jeśli para pasuje — zo staną odkryte.</p>
+                    <div class="memory-game-stats">Pary: <span id="memoryMatched">0</span>/<span id="memoryTotal">10</span></div>
+                    <div id="memoryGrid" class="memory-grid"></div>
+                </div>
+                <div id="clickHeartContainer" class="click-heart-container" style="display: none;">
+                    <p class="click-heart-info">Kliknij serce 50 razy! <span id="clickHeartCount">0</span>/50</p>
+                    <button class="click-heart-button" id="clickHeartButton" type="button" aria-label="Kliknij serce">❤️</button>
+                </div>
+                <div id="colorHeartContainer" class="color-heart-container" style="display: none;">
+                    <p style="color: #fff; font-size: 18px; margin-bottom: 20px;"></p>
+                    <div class="color-heart-controls">
+                        <button class="color-btn" style="background: #ff0000;" onclick="setHeartColor('#ff0000')" title="Czerwony">🔴</button>
+                        <button class="color-btn" style="background: #ff69b4;" onclick="setHeartColor('#ff69b4')" title="Róż">💗</button>
+                        <button class="color-btn" style="background: #9b5de5;" onclick="setHeartColor('#9b5de5')" title="Fioletowy">💜</button>
+                        <button class="color-btn" style="background: #ffd60a;" onclick="setHeartColor('#ffd60a')" title="Żółty">💛</button>
+                        <button class="color-btn" style="background: #00b4d8;" onclick="setHeartColor('#00b4d8')" title="Niebieski">💙</button>
+                        <button class="color-btn" style="background: #00ff00;" onclick="setHeartColor('#00ff00')" title="Zielony">💚</button>
+                        <button class="color-btn" style="background: #ffffff; border: 2px solid #ccc;" onclick="setHeartColor('#ffffff')" title="Gumka">🧹</button>
+                        <button class="submit-btn small" onclick="completeColorHeart()">Gotowe! ✨</button>
+                    </div>
+                    <canvas id="heartCanvas" style="border: 3px solid rgba(255,255,255,0.3); border-radius: 10px; cursor: crosshair; margin-top: 20px;"></canvas>
+                </div>
+                <div id="dragDropContainer" class="drag-drop-container" style="display: none;">
+                    <button class="submit-btn" id="openCardCreatorBtn" onclick="openCardCreator()">Stwórz Walentynkę 💝</button>
+                </div>
+                <div id="cardCreatorModal" class="card-modal" style="display: none;">
+                    <div class="card-modal-content">
+                        <div class="card-modal-header">
+                            <h3>💝 Kreator Walentynki 💝</h3>
+                            <button class="card-modal-close" onclick="closeCardCreator()">✕</button>
+                        </div>
+                        <div class="card-modal-body">
+                            <div class="drag-drop-palette">
+                                <h4>Elementy do przeciągnięcia:</h4>
+                                <div class="palette-section">
+                                    <strong>Tła:</strong>
+                                    <div class="palette-items">
+                                        <div class="draggable-element bg-item" draggable="true" data-type="bg" data-value="gradient-pink">🎀 Różowy</div>
+                                        <div class="draggable-element bg-item" draggable="true" data-type="bg" data-value="gradient-red">❤️ Czerwony</div>
+                                        <div class="draggable-element bg-item" draggable="true" data-type="bg" data-value="gradient-purple">💜 Fioletowy</div>
+                                    </div>
+                                </div>
+                                <div class="palette-section">
+                                    <strong>Naklejki:</strong>
+                                    <div class="palette-items">
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="❤️">❤️</div>
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="💕">💕</div>
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="💖">💖</div>
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="🌹">🌹</div>
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="💐">💐</div>
+                                        <div class="draggable-element sticker" draggable="true" data-type="sticker" data-value="✨">✨</div>
+                                    </div>
+                                </div>
+                                <div class="palette-section">
+                                    <strong>Tekst:</strong>
+                                    <div class="palette-items">
+                                        <div class="draggable-element text-item" draggable="true" data-type="text" data-value="Kocham Cię">Kocham Cię</div>
+                                        <div class="draggable-element text-item" draggable="true" data-type="text" data-value="Moja miłość">Moja miłość</div>
+                                        <div class="draggable-element text-item" draggable="true" data-type="text" data-value="Zawsze">Zawsze</div>
+                                    </div>
+                                    <div class="custom-text-controls">
+                                        <input type="text" id="customTextInput" class="custom-text-input" placeholder="Wpisz własny tekst..." maxlength="40" />
+                                        <button class="submit-btn small custom-text-btn" id="addCustomTextBtn" onclick="addCustomTextToCanvas()">Dodaj tekst</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="drag-drop-canvas" id="dragDropCanvas">
+                                <p>Przeciągnij tutaj elementy!</p>
+                            </div>
+                        </div>
+                        <div class="card-modal-footer">
+                            <button class="submit-btn" id="dragDropSubmitBtn" onclick="completeDragDropCard()">Gotowe! 💝</button>
+                        </div>
+                    </div>
+                </div>
+                <input type="text" id="puzzleAnswer" placeholder="Twoja odpowiedź..." />
+                <button class="submit-btn" id="textSubmitBtn" onclick="checkPuzzle()">Sprawdź odpowiedź</button>
+                <p id="puzzleHint" class="hint"></p>
+            </div>
+            <div id="unlockedHint" style="display: none;" class="hint-box">
+                <h3>💡 Wskazówka dnia:</h3>
+                <p id="hintText"></p>
+            </div>
+        </div>
+
+        <div class="content" id="content">
+            <div class="hearts">💕 💕 💕</div>
+            <h1 id="heading">Będziesz moją Walentynką? 💕</h1>
+            <p style="font-size: 20px; margin: 30px 0;">✨ Chciałbym, aby to był nasz dzień ✨</p>
+            <div class="buttons" style="display: flex; gap: 20px; justify-content: center; margin-top: 40px;">
+                <button class="yes-btn" id="yesBtn" onclick="sayYes()" style="padding: 15px 40px; font-size: 18px;">TAK! 💕</button>
+                <button class="no-btn" id="noBtn" style="padding: 15px 40px; font-size: 18px;">Nie...</button>
+            </div>
+            <div class="response" id="response" style="display: none; font-size: 24px; margin-top: 40px; text-align: center; color: #ff1493;">
+                ❤️ Jesteś najwspanialsza! ❤️
+            </div>
+        </div>
+
+        <div id="countdownPage" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #ffb6d9 0%, #ff69b4 50%, #ff1493 100%); z-index: 1000; justify-content: center; align-items: center; flex-direction: column;">
+            <div style="text-align: center; color: white;">
+                <div id="countdownTimer" style="font-size: 56px; font-weight: bold; margin-bottom: 40px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">0d 0h 0m 0s</div>
+            </div>
+        </div>
+
+        <button id="proceedFixedBtn" style="display: none; position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; font-size: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 500; transition: all 0.3s ease;" onclick="proceedToCountdown()">
+        </button>
+    </div>
+
+    <script>
+        // Łamigłówki dla każdego dnia (od 2 lutego do 12 lutego)
+        const puzzles = [
+            { day: 2, question: "Ułóż puzzle, aby odkryć zdjęcie!", answer: ["serce", "heart"], hint: "10 dni..." },
+            { day: 3, question: "Quiz!", type: "quiz", hint: "VD", questions: [
+                { q: "1. Jak ma na imię Yung Lean?", options: ["Jonatan Aron Leandoer Hastad", "Jordan Cartier", "Justin Yungileek"], correct: 0 },
+                { q: "2. \"The O stand for [...]\"", options: ["Opium", "Ostrich", "Omg"], correct: 1 },
+                { q: "3. Który z poniższych to YVL (prawie)?", options: ["🤏🏿", "👌🏿", "✌🏿"], correct: 2 }
+            ]},
+            { day: 4, question: "Jaki kwiat jest symbolem miłości? 🌹", answer: ["Róża","Roza", "róża", "roza", "rose"], hint: "x041" },
+            { day: 5, question: "Odszukaj ukryte serca – znajdź wszystkie 10 ukrytych serduszek na ilustracji miłosnej! 💕", type: "hiddenObjects", hint: "Love u bby" },
+            { day: 6, question: "Odszyfruj słowo \"___________\" z kodu Morsa (\".\" i \"_\").", type: "morse", morse: ".__     ..     .     _ _.     ._     __     ..___     _____     ..___     _....", answer: ["wietnam2026", "WIETNAM2026", "Wietnam2026"], hint: "Niby połowa a jednak nie🙄" },
+            { day: 7, question: "Złap wszystkie buziaki w 20 sekund – mini gra zręcznościowa! 💋", type: "catchKisses", hint: "x = 2" },
+            { day: 8, question: "Znajdź wszystkie pary (10 par) – odkrywaj 2 kafelki na 3 sekundy!", type: "memoryPairs", hint: "W*********", pairs: [
+                "💋", "❤️", "💕", "💌", "🌹", "🍫", "🎁", "🍓", "🧸", "✨"
+            ] },
+            { day: 9, question: "Kliknij czerwone serce 50 razy! ❤️", type: "clickHeart", hint: "*********I" },
+            { day: 10, question: "Pokoloruj serce! 💕", type: "colorHeart", hint: "Cyfry to data" },
+            { day: 11, question: "Stwórz własną walentynkę – przeciągnij i upuść elementy!", type: "dragDropCard", hint: "Jutro!" },
+        ];
+
+        const unlockDate = new Date('2026-02-12T16:00:00').getTime();
+        const lockedDiv = document.getElementById('locked');
+        const contentDiv = document.getElementById('content');
+        const countdownDiv = document.getElementById('countdown');
+        const puzzleSection = document.getElementById('puzzleSection');
+        const noBtn = document.getElementById('noBtn');
+        const responseDiv = document.getElementById('response');
+        const textSubmitBtn = document.getElementById('textSubmitBtn');
+        const imagePuzzleContainer = document.getElementById('imagePuzzleContainer');
+        const imagePuzzle = document.getElementById('imagePuzzle');
+        const shufflePuzzleBtn = document.getElementById('shufflePuzzleBtn');
+        const resetPuzzleBtn = document.getElementById('resetPuzzleBtn');
+
+        const imagePuzzleConfig = {
+            size: 3,
+            imageUrl: 'data/photo1.jpg'
+        };
+
+        let imagePuzzleOrder = [];
+        let selectedImageTileIndex = null;
+        let currentPuzzleDay = null;
+        let quizCurrentQuestion = 0;
+        let quizAnswers = [];
+        let foundHearts = new Set();
+        const quizContainer = document.getElementById('quizContainer');
+        const hiddenObjectsContainer = document.getElementById('hiddenObjectsContainer');
+        const morseContainer = document.getElementById('morseContainer');
+        const kissGameContainer = document.getElementById('kissGameContainer');
+        const kissGameArea = document.getElementById('kissGameArea');
+        const kissStartBtn = document.getElementById('kissStartBtn');
+        const kissTimeEl = document.getElementById('kissTime');
+        const kissScoreEl = document.getElementById('kissScore');
+        const kissTargetEl = document.getElementById('kissTarget');
+        const kissMissesEl = document.getElementById('kissMisses');
+        const memoryGameContainer = document.getElementById('memoryGameContainer');
+        const memoryGrid = document.getElementById('memoryGrid');
+        const memoryMatchedEl = document.getElementById('memoryMatched');
+        const memoryTotalEl = document.getElementById('memoryTotal');
+        const clickHeartContainer = document.getElementById('clickHeartContainer');
+        const clickHeartButton = document.getElementById('clickHeartButton');
+        const clickHeartCountEl = document.getElementById('clickHeartCount');
+        const colorHeartContainer = document.getElementById('colorHeartContainer');
+        const heartCanvas = document.getElementById('heartCanvas');
+        const dragDropContainer = document.getElementById('dragDropContainer');
+        const dragDropCanvas = document.getElementById('dragDropCanvas');
+
+        let heartCtx = null;
+        let heartCurrentColor = '#ff0000';
+        let heartStrokes = [];
+        let currentStrokePoints = [];
+
+        let kissScore = 0;
+        let kissMisses = 0;
+        let kissTimeLeft = 20;
+        let kissTarget = 15;
+        let kissGameActive = false;
+        let kissTimerId = null;
+        let kissSpawnId = null;
+
+        let memoryFirst = null;
+        let memorySecond = null;
+        let memoryLock = false;
+        let memoryMatched = 0;
+        let memoryTotalPairs = 10;
+
+        let clickHeartCount = 0;
+        const clickHeartTarget = 50;
+
+        let dragDropBackground = 'gradient-pink';
+        let dragDropElements = [];
+
+        function getCurrentDay() {
+            return new Date().getDate();
+        }
+
+        function getPuzzleForDay(day) {
+            return puzzles.find(p => p.day === day);
+        }
+
+        function isPuzzleDayUnlocked(day) {
+            const today = getCurrentDay();
+            return day <= today;
+        }
+
+        function saveSolvedDay(day) {
+            let solved = JSON.parse(localStorage.getItem('solvedDays') || '[]');
+            if (!solved.includes(day)) {
+                solved.push(day);
+            }
+            localStorage.setItem('solvedDays', JSON.stringify(solved));
+        }
+
+        function clearSolvedDay(day) {
+            let solved = JSON.parse(localStorage.getItem('solvedDays') || '[]');
+            solved = solved.filter(d => d !== day);
+            localStorage.setItem('solvedDays', JSON.stringify(solved));
+        }
+
+        function isSolvedToday() {
+            let solved = JSON.parse(localStorage.getItem('solvedDays') || '[]');
+            return solved.includes(getCurrentDay());
+        }
+
+        function getSolvedDays() {
+            return JSON.parse(localStorage.getItem('solvedDays') || '[]');
+        }
+
+        function showPuzzle() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+
+            if (!puzzle) {
+                return;
+            }
+
+            if (!isPuzzleDayUnlocked(dayToShow)) {
+                window.currentSelectedDay = getCurrentDay();
+                return;
+            }
+
+            puzzleSection.style.display = 'block';
+            lockedDiv.style.display = 'none';
+
+            document.getElementById('dayNumber').textContent = dayToShow;
+            document.getElementById('puzzleQuestion').textContent = puzzle.question;
+            updateCalendar();
+
+            if (currentPuzzleDay !== dayToShow) {
+                currentPuzzleDay = dayToShow;
+                applyPuzzleView(dayToShow, puzzle);
+            }
+        }
+
+        function applyPuzzleView(dayToShow, puzzle) {
+            const solvedDays = getSolvedDays();
+            const isSolved = solvedDays.includes(dayToShow);
+            const isImagePuzzle = dayToShow === 2;
+            const isQuiz = puzzle.type === 'quiz';
+            const isHiddenObjects = puzzle.type === 'hiddenObjects';
+            const isMorse = puzzle.type === 'morse';
+            const isCatchKisses = puzzle.type === 'catchKisses';
+            const isMemoryPairs = puzzle.type === 'memoryPairs';
+            const isClickHeart = puzzle.type === 'clickHeart';
+            const isColorHeart = puzzle.type === 'colorHeart';
+            const isDragDropCard = puzzle.type === 'dragDropCard';
+            const puzzleAnswerInput = document.getElementById('puzzleAnswer');
+
+            if (puzzleAnswerInput) {
+                puzzleAnswerInput.value = '';
+            }
+
+            if (isQuiz) {
+                quizContainer.style.display = 'block';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    quizContainer.classList.add('solved');
+                    document.getElementById('quizSubmitBtn').style.display = 'none';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initQuiz(puzzle.questions);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Odpowiedz na wszystkie pytania!';
+                    quizContainer.classList.remove('solved');
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initQuiz(puzzle.questions);
+                }
+            } else if (isImagePuzzle) {
+                imagePuzzleContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+                shufflePuzzleBtn.disabled = false;
+                resetPuzzleBtn.style.display = isSolved ? 'inline-flex' : 'none';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    imagePuzzleContainer.classList.add('solved');
+                    setImagePuzzleSolvedState();
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Ułóż puzzle, aby odblokować wskazówkę.';
+                    imagePuzzleContainer.classList.remove('solved');
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initImagePuzzle();
+                }
+            } else if (isHiddenObjects) {
+                hiddenObjectsContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    hiddenObjectsContainer.classList.add('solved');
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initHiddenObjects(true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Znajdź wszystkie serduszka!';
+                    hiddenObjectsContainer.classList.remove('solved');
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initHiddenObjects(false);
+                }
+            } else if (isMorse) {
+                morseContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+                document.getElementById('morseCode').textContent = puzzle.morse || '';
+
+                if (isSolved) {
+                    document.getElementById('puzzleAnswer').style.display = 'none';
+                    textSubmitBtn.style.display = 'none';
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                } else {
+                    document.getElementById('puzzleAnswer').style.display = 'block';
+                    textSubmitBtn.style.display = 'block';
+                    document.getElementById('puzzleHint').textContent = 'Odszyfruj i wpisz hasło.';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                }
+            } else if (isCatchKisses) {
+                kissGameContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initKissGame(true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Złap buziaki i omijaj złamane serca!';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initKissGame(false);
+                }
+            } else if (isMemoryPairs) {
+                memoryGameContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initMemoryGame(puzzle.pairs, true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Znajdź wszystkie pary (2 sekundy na podgląd)!';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initMemoryGame(puzzle.pairs, false);
+                }
+            } else if (isClickHeart) {
+                clickHeartContainer.style.display = 'flex';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initClickHeart(true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Klikaj serce aż do 50!';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initClickHeart(false);
+                }
+            } else if (isColorHeart) {
+                colorHeartContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initColorHeart(true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Pokoloruj serce!';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initColorHeart(false);
+                }
+            } else if (isDragDropCard) {
+                dragDropContainer.style.display = 'block';
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                textSubmitBtn.style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('dragDropSubmitBtn').style.display = 'none';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                    initDragDropCard(true);
+                } else {
+                    document.getElementById('puzzleHint').textContent = 'Stwórz swoją walentynkę!';
+                    document.getElementById('dragDropSubmitBtn').style.display = 'block';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                    initDragDropCard(false);
+                }
+            } else {
+                quizContainer.style.display = 'none';
+                imagePuzzleContainer.style.display = 'none';
+                hiddenObjectsContainer.style.display = 'none';
+                morseContainer.style.display = 'none';
+                kissGameContainer.style.display = 'none';
+                memoryGameContainer.style.display = 'none';
+                colorHeartContainer.style.display = 'none';
+                clickHeartContainer.style.display = 'none';
+                dragDropContainer.style.display = 'none';
+                document.getElementById('openCardCreatorBtn').style.display = 'none';
+                document.getElementById('puzzleHint').style.display = 'block';
+                document.getElementById('puzzleHint').style.color = '#fff';
+
+                if (isSolved) {
+                    document.getElementById('puzzleAnswer').style.display = 'none';
+                    textSubmitBtn.style.display = 'none';
+                    document.getElementById('puzzleHint').textContent = '✅ Rozwiązane!';
+                    document.getElementById('unlockedHint').style.display = 'block';
+                    document.getElementById('hintText').textContent = puzzle.hint;
+                } else {
+                    document.getElementById('puzzleAnswer').style.display = 'block';
+                    textSubmitBtn.style.display = 'block';
+                    document.getElementById('puzzleHint').textContent = '';
+                    document.getElementById('unlockedHint').style.display = 'none';
+                }
+            }
+        }
+
+        function initImagePuzzle() {
+            if (!imagePuzzleOrder.length) {
+                imagePuzzleOrder = [...Array(imagePuzzleConfig.size * imagePuzzleConfig.size).keys()];
+                shuffleArray(imagePuzzleOrder);
+            }
+            selectedImageTileIndex = null;
+            renderImagePuzzle();
+        }
+
+        function setImagePuzzleSolvedState() {
+            imagePuzzleOrder = [...Array(imagePuzzleConfig.size * imagePuzzleConfig.size).keys()];
+            selectedImageTileIndex = null;
+            renderImagePuzzle();
+        }
+
+        function shuffleImagePuzzle() {
+            imagePuzzleOrder = [...Array(imagePuzzleConfig.size * imagePuzzleConfig.size).keys()];
+            shuffleArray(imagePuzzleOrder);
+            selectedImageTileIndex = null;
+            renderImagePuzzle();
+        }
+
+        function resetImagePuzzle() {
+            clearSolvedDay(2);
+            imagePuzzleContainer.classList.remove('solved');
+            document.getElementById('unlockedHint').style.display = 'none';
+            document.getElementById('puzzleHint').textContent = 'Ułóż puzzle, aby odblokować wskazówkę.';
+            resetPuzzleBtn.style.display = 'none';
+            initImagePuzzle();
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function renderImagePuzzle() {
+            imagePuzzle.innerHTML = '';
+            const size = imagePuzzleConfig.size;
+
+            imagePuzzleOrder.forEach((correctIndex, positionIndex) => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'image-tile';
+                if (positionIndex === selectedImageTileIndex) {
+                    tile.classList.add('selected');
+                }
+
+                const row = Math.floor(correctIndex / size);
+                const col = correctIndex % size;
+                tile.style.backgroundImage = `url('${imagePuzzleConfig.imageUrl}')`;
+                tile.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+                tile.style.backgroundPosition = `${(col / (size - 1)) * 100}% ${(row / (size - 1)) * 100}%`;
+
+                tile.addEventListener('click', () => handleImageTileClick(positionIndex));
+                imagePuzzle.appendChild(tile);
+            });
+        }
+
+        function handleImageTileClick(positionIndex) {
+            if (imagePuzzleContainer.classList.contains('solved')) return;
+
+            if (selectedImageTileIndex === null) {
+                selectedImageTileIndex = positionIndex;
+                renderImagePuzzle();
+                return;
+            }
+
+            if (selectedImageTileIndex === positionIndex) {
+                selectedImageTileIndex = null;
+                renderImagePuzzle();
+                return;
+            }
+
+            const temp = imagePuzzleOrder[selectedImageTileIndex];
+            imagePuzzleOrder[selectedImageTileIndex] = imagePuzzleOrder[positionIndex];
+            imagePuzzleOrder[positionIndex] = temp;
+            selectedImageTileIndex = null;
+            renderImagePuzzle();
+            checkImagePuzzleSolved();
+        }
+
+        function checkImagePuzzleSolved() {
+            const solved = imagePuzzleOrder.every((value, index) => value === index);
+            if (!solved) return;
+
+            const day = 2;
+            const puzzle = getPuzzleForDay(day);
+
+            saveSolvedDay(day);
+            imagePuzzleContainer.classList.add('solved');
+            document.getElementById('puzzleHint').textContent = '✅ Ułożone! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle ? puzzle.hint : '';
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function initQuiz(questions) {
+            quizCurrentQuestion = 0;
+            quizAnswers = new Array(questions.length).fill(null);
+            renderAllQuizQuestions(questions);
+        }
+
+        function renderAllQuizQuestions(questions) {
+            const quizQuestion = document.getElementById('quizQuestion');
+            quizQuestion.innerHTML = '<p style="margin-bottom: 15px;">Odpowiedz na wszystkie pytania:</p>';
+            
+            const optionsDiv = document.getElementById('quizOptions');
+            optionsDiv.innerHTML = '';
+            
+            questions.forEach((q, qIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-question-group';
+                questionDiv.innerHTML = `<p style="margin-bottom: 10px; font-weight: bold;">${q.q}</p>`;
+                
+                q.options.forEach((option, optIndex) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'quiz-option';
+                    if (quizAnswers[qIndex] === optIndex) {
+                        button.classList.add('selected');
+                    }
+                    button.textContent = String.fromCharCode(65 + optIndex) + ". " + option;
+                    button.onclick = () => selectQuizOptionMulti(qIndex, optIndex, questions);
+                    questionDiv.appendChild(button);
+                });
+                
+                optionsDiv.appendChild(questionDiv);
+            });
+        }
+
+        function renderQuizQuestion(questions) {
+            renderAllQuizQuestions(questions);
+        }
+
+        function selectQuizOption(index, questions) {
+            quizAnswers[quizCurrentQuestion] = index;
+            renderQuizQuestion(questions);
+        }
+
+        function selectQuizOptionMulti(qIndex, optIndex, questions) {
+            quizAnswers[qIndex] = optIndex;
+            renderAllQuizQuestions(questions);
+        }
+
+        function checkQuiz() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+            const questions = puzzle.questions;
+            
+            const allAnswered = quizAnswers.every(a => a !== null);
+            if (!allAnswered) {
+                document.getElementById('puzzleHint').textContent = '❌ Odpowiedz na wszystkie pytania!';
+                document.getElementById('puzzleHint').style.color = '#e74c3c';
+                return;
+            }
+            
+            const allCorrect = quizAnswers.every((answer, index) => answer === questions[index].correct);
+            if (!allCorrect) {
+                document.getElementById('puzzleHint').textContent = '❌ Nie wszystkie odpowiedzi są poprawne!';
+                document.getElementById('puzzleHint').style.color = '#e74c3c';
+                return;
+            }
+            
+            saveSolvedDay(dayToShow);
+            quizContainer.classList.add('solved');
+            document.getElementById('quizSubmitBtn').style.display = 'none';
+            document.getElementById('puzzleHint').textContent = '✅ Poprawnie! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function updateCalendar() {
+            const calendarDiv = document.getElementById('calendarMini');
+            const solvedDays = getSolvedDays();
+            const today = getCurrentDay();
+            let html = '<div class="calendar"><h4>📅 Luty 2026</h4><div class="calendar-days">';
+
+            for (let day = 2; day <= 11; day++) {
+                const isSolved = solvedDays.includes(day);
+                const isToday = day === today;
+                const canAccess = isPuzzleDayUnlocked(day);
+                const puzzle = getPuzzleForDay(day);
+
+                let status = '';
+                let className = 'calendar-day ';
+
+                if (isSolved) {
+                    status = '✅';
+                    className += 'solved';
+                } else if (isToday) {
+                    status = '🎯';
+                    className += 'today';
+                } else if (!canAccess) {
+                    status = '🔒';
+                    className += 'locked';
+                } else {
+                    status = '📖';
+                    className += 'available';
+                }
+
+                if (canAccess) {
+                    html += `<button class="${className}" onclick="selectDay(${day})" title="${puzzle ? puzzle.hint : ''}">
+                        <span class="day-num">${day}</span>
+                        <span class="day-status">${status}</span>
+                    </button>`;
+                } else {
+                    html += `<div class="${className}" title="Niedostępne">
+                        <span class="day-num">${day}</span>
+                        <span class="day-status">${status}</span>
+                    </div>`;
+                }
+            }
+
+            html += '</div></div>';
+            calendarDiv.innerHTML = html;
+        }
+
+        function selectDay(day) {
+
+            const puzzle = getPuzzleForDay(day);
+            if (!puzzle) return;
+
+            if (!isPuzzleDayUnlocked(day)) {
+                alert('Ten dzień jeszcze nie jest dostępny!');
+                return;
+            }
+
+            // Ustaw wybrany dzień
+            window.currentSelectedDay = day;
+            currentPuzzleDay = null;
+            
+            // Przełącz do wybranego dnia
+            document.getElementById('dayNumber').textContent = day;
+            document.getElementById('puzzleQuestion').textContent = puzzle.question;
+
+            applyPuzzleView(day, puzzle);
+            updateCalendar();
+        }
+
+        function initHiddenObjects(isSolved) {
+            foundHearts.clear();
+            const imageContainer = document.getElementById('hiddenObjectsImage');
+            imageContainer.innerHTML = '';
+            
+            // Utwórz gradient z różowymi tones
+            imageContainer.style.background = 'linear-gradient(135deg, #ffb6d9 0%, #ff69b4 50%, #ff1493 100%)';
+            imageContainer.style.backgroundSize = 'cover';
+            imageContainer.style.backgroundPosition = 'center';
+            imageContainer.style.position = 'relative';
+            imageContainer.style.width = '100%';
+            imageContainer.style.height = '400px';
+            imageContainer.style.cursor = 'crosshair';
+            imageContainer.style.borderRadius = '10px';
+
+            // Dodaj dekoracyjne elementy w tle
+            const deco = document.createElement('div');
+            deco.style.position = 'absolute';
+            deco.style.width = '100%';
+            deco.style.height = '100%';
+            deco.style.overflow = 'hidden';
+            deco.style.pointerEvents = 'none';
+            
+            // Dodaj nieco tekstu/emoji jako tło
+            for (let i = 0; i < 20; i++) {
+                const emoji = document.createElement('span');
+                emoji.textContent = '💕';
+                emoji.style.position = 'absolute';
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.top = Math.random() * 100 + '%';
+                emoji.style.fontSize = Math.random() * 30 + 10 + 'px';
+                emoji.style.opacity = '0.3';
+                deco.appendChild(emoji);
+            }
+            
+            imageContainer.appendChild(deco);
+
+            if (!isSolved) {
+                imageContainer.addEventListener('click', (e) => handleHeartClick(e));
+            }
+            updateFoundCount();
+        }
+
+        function handleHeartClick(e) {
+            if (hiddenObjectsContainer.classList.contains('solved')) return;
+
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Pozycje ukrytych serc (x%, y%)
+            const hearts = [
+                { x: 15, y: 20 },
+                { x: 85, y: 15 },
+                { x: 50, y: 30 },
+                { x: 25, y: 65 },
+                { x: 75, y: 70 },
+                { x: 45, y: 80 },
+                { x: 10, y: 50 },
+                { x: 90, y: 45 },
+                { x: 60, y: 50 },
+                { x: 35, y: 40 }
+            ];
+
+            const containerWidth = rect.width;
+            const containerHeight = rect.height;
+            const tolerance = 50; // pikselek
+
+            hearts.forEach((heart, index) => {
+                const heartX = (heart.x / 100) * containerWidth;
+                const heartY = (heart.y / 100) * containerHeight;
+                const distance = Math.sqrt(Math.pow(x - heartX, 2) + Math.pow(y - heartY, 2));
+
+                if (distance < tolerance && !foundHearts.has(index)) {
+                    foundHearts.add(index);
+                    addHeartMarker(heart.x, heart.y);
+                }
+            });
+
+            updateFoundCount();
+
+            if (foundHearts.size === 10) {
+                completeHiddenObjects();
+            }
+        }
+
+        function addHeartMarker(x, y) {
+            const marker = document.createElement('div');
+            marker.className = 'heart-marker';
+            marker.textContent = '❤️';
+            marker.style.position = 'absolute';
+            marker.style.left = x + '%';
+            marker.style.top = y + '%';
+            marker.style.transform = 'translate(-50%, -50%)';
+            marker.style.fontSize = '30px';
+            marker.style.animation = 'bounce 0.6s ease-out';
+            document.getElementById('hiddenObjectsImage').appendChild(marker);
+        }
+
+        function updateFoundCount() {
+            document.getElementById('foundCount').textContent = foundHearts.size;
+        }
+
+        function completeHiddenObjects() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            saveSolvedDay(dayToShow);
+            hiddenObjectsContainer.classList.add('solved');
+            document.getElementById('puzzleHint').textContent = '✅ Znalazłaś wszystkie serduszka!';
+            const puzzle = getPuzzleForDay(dayToShow);
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function clearKissIntervals() {
+            if (kissTimerId) {
+                clearInterval(kissTimerId);
+                kissTimerId = null;
+            }
+            if (kissSpawnId) {
+                clearInterval(kissSpawnId);
+                kissSpawnId = null;
+            }
+        }
+
+        function updateKissHud() {
+            kissTimeEl.textContent = kissTimeLeft;
+            kissScoreEl.textContent = kissScore;
+            kissTargetEl.textContent = kissTarget;
+            kissMissesEl.textContent = kissMisses;
+        }
+
+        function resetKissGameState() {
+            kissScore = 0;
+            kissMisses = 0;
+            kissTimeLeft = 20;
+            kissGameActive = false;
+            kissGameArea.innerHTML = '';
+            updateKissHud();
+        }
+
+        function initKissGame(isSolved) {
+            clearKissIntervals();
+            resetKissGameState();
+            kissStartBtn.style.display = isSolved ? 'none' : 'inline-flex';
+            kissGameArea.classList.toggle('solved', isSolved);
+        }
+
+        function startKissGame() {
+            if (kissGameActive) return;
+
+            resetKissGameState();
+            kissGameActive = true;
+            kissStartBtn.style.display = 'none';
+            document.getElementById('puzzleHint').textContent = 'Powodzenia! 💋';
+
+            kissTimerId = setInterval(() => {
+                kissTimeLeft -= 1;
+                updateKissHud();
+                if (kissTimeLeft <= 0) {
+                    endKissGame(kissScore >= kissTarget, false);
+                }
+            }, 1000);
+
+            kissSpawnId = setInterval(() => {
+                spawnKissItem();
+            }, 650);
+        }
+
+        function spawnKissItem() {
+            if (!kissGameActive) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            const isBroken = Math.random() < 0.25;
+            item.className = `kiss-item ${isBroken ? 'broken' : 'kiss'}`;
+            item.textContent = isBroken ? '💔' : '💋';
+            item.style.left = `${Math.random() * 90 + 5}%`;
+            item.style.animationDuration = `${Math.random() * 1.5 + 2.5}s`;
+            item.addEventListener('click', () => handleKissClick(item, isBroken));
+            item.addEventListener('animationend', () => item.remove());
+            kissGameArea.appendChild(item);
+        }
+
+        function handleKissClick(item, isBroken) {
+            if (!kissGameActive) return;
+            item.remove();
+
+            if (isBroken) {
+                kissMisses += 1;
+                updateKissHud();
+                endKissGame(false, true);
+                return;
+            }
+
+            kissScore += 1;
+            updateKissHud();
+
+            if (kissScore >= kissTarget) {
+                endKissGame(true, false);
+            }
+        }
+
+        function endKissGame(success, hitBroken) {
+            if (!kissGameActive && !success) return;
+            clearKissIntervals();
+            kissGameActive = false;
+            kissGameArea.innerHTML = '';
+
+            if (success) {
+                const dayToShow = window.currentSelectedDay || getCurrentDay();
+                const puzzle = getPuzzleForDay(dayToShow);
+                saveSolvedDay(dayToShow);
+                document.getElementById('puzzleHint').textContent = '✅ Udało się! Oto wskazówka:';
+                document.getElementById('unlockedHint').style.display = 'block';
+                document.getElementById('hintText').textContent = puzzle.hint;
+                updateCalendar();
+                updateAllHints();
+            } else {
+                const message = hitBroken ? '💔 Trafiłaś złamane serce! Spróbuj ponownie.' : '⏱️ Czas minął! Spróbuj ponownie.';
+                document.getElementById('puzzleHint').textContent = message;
+                document.getElementById('unlockedHint').style.display = 'none';
+                kissStartBtn.style.display = 'inline-flex';
+            }
+        }
+
+        function initMemoryGame(pairs, isSolved) {
+            memoryGrid.innerHTML = '';
+            memoryFirst = null;
+            memorySecond = null;
+            memoryLock = false;
+            memoryMatched = 0;
+            memoryMatchedEl.textContent = memoryMatched;
+
+            if (!Array.isArray(pairs)) return;
+
+            const totalPairs = pairs.length;
+            memoryTotalPairs = totalPairs;
+            memoryTotalEl.textContent = totalPairs;
+
+            const tiles = [...pairs, ...pairs];
+            shuffleArray(tiles);
+
+            tiles.forEach((emoji, index) => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'memory-tile';
+                tile.dataset.emoji = emoji;
+                tile.dataset.index = index;
+                tile.textContent = isSolved ? emoji : '❓';
+
+                if (isSolved) {
+                    tile.classList.add('matched');
+                    tile.disabled = true;
+                } else {
+                    tile.addEventListener('click', () => handleMemoryClick(tile));
+                }
+
+                memoryGrid.appendChild(tile);
+            });
+        }
+
+        function handleMemoryClick(tile) {
+            if (memoryLock || tile.classList.contains('matched') || tile === memoryFirst) return;
+
+            revealMemoryTile(tile);
+
+            if (!memoryFirst) {
+                memoryFirst = tile;
+                return;
+            }
+
+            memorySecond = tile;
+            memoryLock = true;
+
+            const isMatch = memoryFirst.dataset.emoji === memorySecond.dataset.emoji;
+
+            if (isMatch) {
+                checkMemoryMatch();
+            } else {
+                setTimeout(() => {
+                    checkMemoryMatch();
+                }, 3000);
+            }
+        }
+
+        function revealMemoryTile(tile) {
+            tile.classList.add('revealed');
+            tile.textContent = tile.dataset.emoji;
+        }
+
+        function hideMemoryTile(tile) {
+            tile.classList.remove('revealed');
+            tile.textContent = '❓';
+        }
+
+        function checkMemoryMatch() {
+            if (!memoryFirst || !memorySecond) {
+                memoryLock = false;
+                return;
+            }
+
+            const isMatch = memoryFirst.dataset.emoji === memorySecond.dataset.emoji;
+
+            if (isMatch) {
+                memoryFirst.classList.add('matched');
+                memorySecond.classList.add('matched');
+                memoryFirst.disabled = true;
+                memorySecond.disabled = true;
+                memoryMatched += 1;
+                memoryMatchedEl.textContent = memoryMatched;
+            } else {
+                hideMemoryTile(memoryFirst);
+                hideMemoryTile(memorySecond);
+            }
+
+            memoryFirst = null;
+            memorySecond = null;
+            memoryLock = false;
+
+            if (memoryMatched === memoryTotalPairs) {
+                completeMemoryGame();
+            }
+        }
+
+        function completeMemoryGame() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+            saveSolvedDay(dayToShow);
+            document.getElementById('puzzleHint').style.color = '#fff';
+            document.getElementById('puzzleHint').textContent = '✅ Super! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function initClickHeart(isSolved) {
+            clickHeartCount = isSolved ? clickHeartTarget : 0;
+            clickHeartCountEl.textContent = clickHeartCount;
+            clickHeartButton.classList.remove('animate');
+            clickHeartButton.classList.toggle('solved', isSolved);
+            clickHeartButton.disabled = isSolved;
+            clickHeartButton.removeEventListener('click', handleClickHeart);
+
+            if (!isSolved) {
+                clickHeartButton.addEventListener('click', handleClickHeart);
+            }
+        }
+
+        function handleClickHeart() {
+            if (clickHeartCount >= clickHeartTarget) return;
+
+            clickHeartCount += 1;
+            clickHeartCountEl.textContent = clickHeartCount;
+
+            clickHeartButton.classList.remove('animate');
+            void clickHeartButton.offsetWidth;
+            clickHeartButton.classList.add('animate');
+
+            if (clickHeartCount >= clickHeartTarget) {
+                completeClickHeart();
+            }
+        }
+
+        function completeClickHeart() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+            saveSolvedDay(dayToShow);
+            clickHeartButton.disabled = true;
+            clickHeartButton.classList.add('solved');
+            document.getElementById('puzzleHint').style.color = '#fff';
+            document.getElementById('puzzleHint').textContent = '✅ Udało się! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            updateCalendar();
+            updateAllHints();
+        }
+
+        function initDragDropCard(isSolved) {
+            const openBtn = document.getElementById('openCardCreatorBtn');
+            if (isSolved) {
+                openBtn.textContent = 'Zobacz Walentynkę 💝';
+                openBtn.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+            } else {
+                openBtn.textContent = 'Stwórz Walentynkę 💝';
+                openBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }
+            openBtn.style.display = 'inline-block';
+        }
+
+        function openCardCreator() {
+            const modal = document.getElementById('cardCreatorModal');
+            const solvedDays = getSolvedDays();
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const isSolved = solvedDays.includes(dayToShow);
+            const customTextInput = document.getElementById('customTextInput');
+            const addCustomTextBtn = document.getElementById('addCustomTextBtn');
+            
+            modal.style.display = 'flex';
+            modal.classList.toggle('preview', isSolved);
+            
+            if (!isSolved) {
+                dragDropElements = [];
+                dragDropCanvas.innerHTML = '<p style="text-align: center; color: #999;">Przeciągnij elementy tutaj!</p>';
+                dragDropBackground = 'gradient-pink';
+                dragDropCanvas.style.background = 'linear-gradient(135deg, #ffc0d9 0%, #ffd6e4 100%)';
+                document.getElementById('dragDropSubmitBtn').style.display = 'block';
+                
+                document.querySelectorAll('.draggable-element').forEach(el => {
+                    el.draggable = true;
+                    el.style.opacity = '1';
+                });
+
+                if (customTextInput) customTextInput.disabled = false;
+                if (addCustomTextBtn) addCustomTextBtn.disabled = false;
+                
+                setupDragListeners();
+            } else {
+                document.getElementById('dragDropSubmitBtn').style.display = 'none';
+                document.querySelectorAll('.draggable-element').forEach(el => {
+                    el.draggable = false;
+                    el.style.opacity = '0.6';
+                });
+                document.querySelectorAll('.delete-element-btn').forEach(btn => {
+                    btn.style.display = 'none';
+                });
+                document.querySelectorAll('.resize-handle').forEach(handle => {
+                    handle.style.display = 'none';
+                });
+                document.querySelectorAll('.drag-drop-element-placed').forEach(el => {
+                    el.style.cursor = 'default';
+                });
+
+                if (customTextInput) customTextInput.disabled = true;
+                if (addCustomTextBtn) addCustomTextBtn.disabled = true;
+            }
+        }
+
+        function closeCardCreator() {
+            document.getElementById('cardCreatorModal').style.display = 'none';
+        }
+
+        function setupDragListeners() {
+            const draggables = document.querySelectorAll('.draggable-element');
+            draggables.forEach(el => {
+                el.draggable = true;
+                el.addEventListener('dragstart', handleDragStart);
+            });
+            
+            dragDropCanvas.addEventListener('dragover', handleDragOver);
+            dragDropCanvas.addEventListener('drop', handleDrop);
+            dragDropCanvas.addEventListener('dragleave', handleDragLeave);
+        }
+
+        function handleDragStart(e) {
+            const type = e.target.dataset.type;
+            const value = e.target.dataset.value;
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('type', type);
+            e.dataTransfer.setData('value', value);
+            e.dataTransfer.setData('text', e.target.textContent);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            dragDropCanvas.style.borderColor = '#667eea';
+        }
+
+        function handleDragLeave(e) {
+            if (e.target === dragDropCanvas) {
+                dragDropCanvas.style.borderColor = '#ddd';
+            }
+        }
+
+        function getDragDropBackgroundStyle(value) {
+            if (value === 'gradient-red') {
+                return '#ff4d6d';
+            }
+            if (value === 'gradient-purple') {
+                return '#9b5de5';
+            }
+            return '#ffb3d9';
+        }
+
+        function clampValue(value, min, max) {
+            return Math.min(Math.max(value, min), max);
+        }
+
+        function enablePlacedElementDrag(element) {
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let originX = 0;
+            let originY = 0;
+
+            const onMove = (e) => {
+                if (!isDragging) return;
+                const canvasRect = dragDropCanvas.getBoundingClientRect();
+                const elRect = element.getBoundingClientRect();
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const nextX = clampValue(originX + dx, 0, canvasRect.width - elRect.width);
+                const nextY = clampValue(originY + dy, 0, canvasRect.height - elRect.height);
+                element.style.left = `${nextX}px`;
+                element.style.top = `${nextY}px`;
+            };
+
+            const onUp = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                element.style.cursor = 'grab';
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+            };
+
+            element.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('delete-element-btn') || e.target.classList.contains('resize-handle')) {
+                    return;
+                }
+                isDragging = true;
+                element.style.cursor = 'grabbing';
+                const canvasRect = dragDropCanvas.getBoundingClientRect();
+                const elRect = element.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                originX = elRect.left - canvasRect.left;
+                originY = elRect.top - canvasRect.top;
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        }
+
+        function enableStickerResize(element) {
+            const handle = document.createElement('span');
+            handle.className = 'resize-handle';
+            element.appendChild(handle);
+
+            let isResizing = false;
+            let startX = 0;
+            let startY = 0;
+            let startSize = 0;
+
+            const onMove = (e) => {
+                if (!isResizing) return;
+                const delta = (e.clientX - startX + e.clientY - startY) / 2;
+                const nextSize = clampValue(startSize + delta, 20, 140);
+                element.style.fontSize = `${nextSize}px`;
+            };
+
+            const onUp = () => {
+                if (!isResizing) return;
+                isResizing = false;
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+            };
+
+            handle.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                isResizing = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                const currentSize = parseFloat(window.getComputedStyle(element).fontSize) || 36;
+                startSize = currentSize;
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        }
+
+        function enableTextResize(element) {
+            const handle = document.createElement('span');
+            handle.className = 'resize-handle';
+            element.appendChild(handle);
+
+            let isResizing = false;
+            let startX = 0;
+            let startY = 0;
+            let startSize = 0;
+
+            const onMove = (e) => {
+                if (!isResizing) return;
+                const delta = (e.clientX - startX + e.clientY - startY) / 2;
+                const nextSize = clampValue(startSize + delta, 14, 80);
+                element.style.fontSize = `${nextSize}px`;
+            };
+
+            const onUp = () => {
+                if (!isResizing) return;
+                isResizing = false;
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+            };
+
+            handle.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                isResizing = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                const currentSize = parseFloat(window.getComputedStyle(element).fontSize) || 24;
+                startSize = currentSize;
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        }
+
+        function createPlacedElement(type, value, text, x, y) {
+            if (dragDropCanvas.querySelector('p')) {
+                dragDropCanvas.innerHTML = '';
+            }
+
+            const element = document.createElement('div');
+            element.className = 'drag-drop-element-placed';
+            element.style.position = 'absolute';
+            element.style.left = `${x}px`;
+            element.style.top = `${y}px`;
+            element.style.cursor = 'grab';
+            element.innerHTML = text;
+            element.dataset.type = type;
+
+            if (type === 'sticker') {
+                element.classList.add('sticker-placed');
+                enableStickerResize(element);
+            }
+
+            if (type === 'text') {
+                element.classList.add('text-placed');
+                enableTextResize(element);
+            }
+
+            enablePlacedElementDrag(element);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '✕';
+            deleteBtn.className = 'delete-element-btn';
+            deleteBtn.onclick = (evt) => {
+                evt.stopPropagation();
+                element.remove();
+                dragDropElements = dragDropElements.filter(el => el !== element);
+                if (dragDropElements.length === 0) {
+                    dragDropCanvas.innerHTML = '<p style="text-align: center; color: #999;">Przeciągnij elementy tutaj!</p>';
+                }
+            };
+            element.appendChild(deleteBtn);
+
+            dragDropCanvas.appendChild(element);
+            dragDropElements.push({type, value, text, element});
+        }
+
+        function addCustomTextToCanvas() {
+            const input = document.getElementById('customTextInput');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const canvasRect = dragDropCanvas.getBoundingClientRect();
+            const x = (canvasRect.width / 2) - 40;
+            const y = (canvasRect.height / 2) - 20;
+            createPlacedElement('text', 'custom', text, x, y);
+            input.value = '';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragDropCanvas.style.borderColor = '#ddd';
+
+            const type = e.dataTransfer.getData('type');
+            const value = e.dataTransfer.getData('value');
+            const text = e.dataTransfer.getData('text');
+
+            if (type === 'bg') {
+                dragDropBackground = value;
+                dragDropCanvas.style.background = getDragDropBackgroundStyle(value);
+                return;
+            }
+            const rect = dragDropCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - 20;
+            const y = e.clientY - rect.top - 20;
+
+            createPlacedElement(type, value, text, x, y);
+        }
+
+        function completeDragDropCard() {
+            const minElements = 2;
+            if (dragDropElements.length < minElements) {
+                document.getElementById('puzzleHint').textContent = '❌ Dodaj co najmniej 2 elementy!';
+                document.getElementById('puzzleHint').style.color = '#e74c3c';
+                return;
+            }
+
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+            saveSolvedDay(dayToShow);
+            
+            // Hide all delete buttons for aesthetic
+            document.querySelectorAll('.delete-element-btn').forEach(btn => {
+                btn.style.display = 'none';
+            });
+            
+            // Disable dragging
+            document.querySelectorAll('.draggable-element').forEach(el => {
+                el.draggable = false;
+                el.style.opacity = '0.6';
+            });
+            
+            // Close modal and show success
+            closeCardCreator();
+            
+            document.getElementById('puzzleHint').style.color = '#fff';
+            document.getElementById('puzzleHint').textContent = '✅ Piękna walentynka! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            document.getElementById('dragDropSubmitBtn').style.display = 'none';
+            
+            updateCalendar();
+            updateAllHints();
+            
+            const openBtn = document.getElementById('openCardCreatorBtn');
+            openBtn.textContent = 'Zobacz Walentynkę 💝';
+            openBtn.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+        }
+
+        function checkPuzzle() {
+            const selectedDay = window.currentSelectedDay || getCurrentDay();
+            if (selectedDay === 2) return;
+            const puzzle = getPuzzleForDay(selectedDay);
+            const userAnswer = document.getElementById('puzzleAnswer').value.toLowerCase().trim();
+
+            const isCorrect = puzzle.answer.some(ans => ans === userAnswer);
+
+            if (isCorrect) {
+                saveSolvedDay(selectedDay);
+                document.getElementById('puzzleAnswer').style.display = 'none';
+                document.querySelector('.submit-btn').style.display = 'none';
+                document.getElementById('puzzleHint').textContent = '✅ Poprawnie! Oto Twoja wskazówka:';
+                document.getElementById('unlockedHint').style.display = 'block';
+                document.getElementById('hintText').textContent = puzzle.hint;
+                updateCalendar();
+                updateAllHints();
+            } else {
+                document.getElementById('puzzleHint').textContent = '❌ Błędna odpowiedź, spróbuj jeszcze raz!';
+                document.getElementById('puzzleHint').style.color = '#e74c3c';
+            }
+        }
+
+        function updateAllHints() {
+            const solvedDays = getSolvedDays();
+            const hintsHtml = solvedDays
+                .map(day => {
+                    const puzzle = getPuzzleForDay(day);
+                    return puzzle ? `<div class="hint-item">📌 <strong>Dzień ${day}:</strong> ${puzzle.hint}</div>` : '';
+                })
+                .join('');
+
+            document.getElementById('unlockedHints').innerHTML = hintsHtml ? 
+                `<div class="hints-collection"><h3>🎁 Twoje odblokowane wskazówki:</h3>${hintsHtml}</div>` : '';
+        }
+
+        function resetProgress() {
+            localStorage.removeItem('solvedDays');
+            localStorage.removeItem('countdownStarted');
+            window.currentSelectedDay = null;
+            imagePuzzleContainer.classList.remove('solved');
+            document.getElementById('unlockedHint').style.display = 'none';
+            document.getElementById('puzzleHint').textContent = '';
+            document.getElementById('puzzleAnswer').value = '';
+            clearKissIntervals();
+            resetKissGameState();
+            updateCalendar();
+            updateAllHints();
+            showPuzzle();
+        }
+
+        function proceedToCountdown() {
+            localStorage.setItem('countdownStarted', 'true');
+            updateCountdown();
+        }
+
+        function proceedToValentine() {
+            localStorage.setItem('valentineShown', 'true');
+            updateCountdown();
+        }
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = unlockDate - now;
+            const today = getCurrentDay();
+            const solvedDays = getSolvedDays();
+            const countdownStarted = localStorage.getItem('countdownStarted') === 'true';
+            const valentineShown = localStorage.getItem('valentineShown') === 'true';
+            const allDaysCompleted = solvedDays.length === 10 && 
+                solvedDays.includes(2) && solvedDays.includes(3) && 
+                solvedDays.includes(4) && solvedDays.includes(5) && 
+                solvedDays.includes(6) && solvedDays.includes(7) && 
+                solvedDays.includes(8) && solvedDays.includes(9) && 
+                solvedDays.includes(10) && solvedDays.includes(11);
+
+            if (valentineShown || (allDaysCompleted && distance <= 0)) {
+                // Koniec odliczania - pokazuj pytanie Valentine's
+                document.getElementById('proceedFixedBtn').style.display = 'none';
+                document.getElementById('countdownPage').style.display = 'none';
+                puzzleSection.style.display = 'none';
+                lockedDiv.style.display = 'none';
+                contentDiv.style.display = 'block';
+                setupValentineQuestion();
+            } else if (allDaysCompleted && distance > 0 && countdownStarted) {
+                // Pokazuj czystą różową stronę z odliczaniem
+                document.getElementById('proceedFixedBtn').style.display = 'none';
+                document.getElementById('countdownPage').style.display = 'flex';
+                puzzleSection.style.display = 'none';
+                lockedDiv.style.display = 'none';
+                contentDiv.style.display = 'none';
+                
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                document.getElementById('countdownTimer').textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            } else if (allDaysCompleted && distance > 0 && !countdownStarted) {
+                // Pokaż przycisk "Przejdź dalej" w prawym dolnym rogu
+                const proceedBtn = document.getElementById('proceedFixedBtn');
+                proceedBtn.textContent = 'Zobacz Walentynkę';
+                proceedBtn.style.display = 'block';
+                document.getElementById('countdownPage').style.display = 'none';
+                puzzleSection.style.display = 'block';
+                lockedDiv.style.display = 'none';
+                contentDiv.style.display = 'none';
+            } else if (today >= 2 && today <= 11) {
+                // Okres łamigłówek (2-11 lutego)
+                showPuzzle();
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                countdownDiv.innerHTML = `Za ${hours}h ${minutes}m ${seconds}s...`;
+            } else {
+                // Przed 2 lutego
+                lockedDiv.style.display = 'block';
+                puzzleSection.style.display = 'none';
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                countdownDiv.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+        }
+
+        function skipToValentine() {
+            proceedToValentine();
+        }
+
+        function setupValentineQuestion() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            
+            // Reset styles
+            yesBtn.style.display = 'inline-block';
+            noBtn.style.display = 'inline-block';
+            
+            // Przycisk NIE ucieka
+            noBtn.addEventListener('mouseover', function(e) {
+                const randomX = (Math.random() - 0.5) * 200;
+                const randomY = (Math.random() - 0.5) * 200;
+                noBtn.style.position = 'relative';
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            });
+
+            noBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const randomX = (Math.random() - 0.5) * 200;
+                const randomY = (Math.random() - 0.5) * 200;
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            });
+        }
+
+        function sayYes() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            
+            yesBtn.remove();
+            noBtn.remove();
+            
+            // Animacja konfetti
+            createConfetti();
+            createConfetti();
+            
+            // Pokaż response
+            const response = document.getElementById('response');
+            response.style.display = 'block';
+            response.style.animation = 'heartPop 0.6s ease-out';
+            animateResponseText(response);
+        }
+
+        function animateResponseText(responseEl) {
+            if (!responseEl || responseEl.dataset.animated === 'true') {
+                return;
+            }
+
+            const text = responseEl.textContent;
+            responseEl.textContent = '';
+            responseEl.classList.add('letter-party');
+
+            Array.from(text).forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'letter-jump';
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                span.style.animationDelay = (index * 0.03 + Math.random() * 0.2) + 's';
+                responseEl.appendChild(span);
+            });
+
+            responseEl.dataset.animated = 'true';
+        }
+
+        function createConfetti() {
+            const colors = ['❤️', '💕', '💖', '💗', '✨', '🌹'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-item';
+                confetti.textContent = colors[Math.floor(Math.random() * colors.length)];
+                const drift = (Math.random() * 2 - 1) * 80;
+                const spin = 180 + Math.random() * 540;
+                const scale = 0.8 + Math.random() * 0.6;
+                const duration = 3.5 + Math.random() * 1.5;
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                confetti.style.animationDuration = duration + 's';
+                confetti.style.setProperty('--drift', drift + 'px');
+                confetti.style.setProperty('--spin', spin + 'deg');
+                confetti.style.setProperty('--scale', scale);
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), duration * 1000 + 200);
+            }
+        }
+
+        function initColorHeart(isSolved) {
+            heartCanvas.width = 400;
+            heartCanvas.height = 400;
+            heartCtx = heartCanvas.getContext('2d');
+            heartCurrentColor = '#ff0000';
+            heartStrokes = [];
+            currentStrokePoints = [];
+            
+            // Draw heart shape
+            drawHeartOutline();
+            
+            if (!isSolved) {
+                heartCanvas.addEventListener('mousedown', startDrawing);
+                heartCanvas.addEventListener('mousemove', draw);
+                heartCanvas.addEventListener('mouseup', stopDrawing);
+                heartCanvas.addEventListener('mouseout', stopDrawing);
+            }
+        }
+
+        let isDrawing = false;
+
+        function startDrawing(e) {
+            if (heartCtx) {
+                const rect = heartCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Jeśli gumka - sprawdź jaki kolor jest w tym miejscu i usuń wszystkie stroke'i tego koloru
+                if (heartCurrentColor === '#ffffff') {
+                    const imageData = heartCtx.getImageData(x, y, 1, 1);
+                    const data = imageData.data;
+                    const r = data[0], g = data[1], b = data[2];
+                    // Szukaj koloru w stroke'ach
+                    const targetColor = findColorByRgb(r, g, b);
+                    if (targetColor) {
+                        removeStrokesByColor(targetColor);
+                    }
+                    return;
+                }
+                
+                isDrawing = true;
+                currentStrokePoints = [{x, y}];
+                heartCtx.beginPath();
+                heartCtx.moveTo(x, y);
+                heartCtx.globalCompositeOperation = 'source-over';
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing || !heartCtx) return;
+            const rect = heartCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            currentStrokePoints.push({x, y});
+            heartCtx.lineTo(x, y);
+            heartCtx.strokeStyle = heartCurrentColor;
+            heartCtx.lineWidth = 8;
+            heartCtx.lineCap = 'round';
+            heartCtx.lineJoin = 'round';
+            heartCtx.stroke();
+        }
+
+        function stopDrawing() {
+            if (heartCtx && isDrawing) {
+                isDrawing = false;
+                // Zapisz pociągnięcie (stroke) z jego kolorem
+                if (currentStrokePoints.length > 0) {
+                    heartStrokes.push({
+                        color: heartCurrentColor,
+                        points: currentStrokePoints.slice()
+                    });
+                }
+                currentStrokePoints = [];
+            }
+        }
+
+        function removeStrokesByColor(colorAtPoint) {
+            // Usuń wszystkie stroke'i tego koloru
+            heartStrokes = heartStrokes.filter(stroke => {
+                return stroke.color !== colorAtPoint && stroke.color !== '#ffffff';
+            });
+            
+            // Przedrysuj canvas
+            redrawCanvas();
+        }
+
+        function findColorByRgb(r, g, b) {
+            // Szukaj koloru w stroke'ach z tolerancją
+            for (let stroke of heartStrokes) {
+                const strokeRgb = hexToRgb(stroke.color);
+                if (colorMatches(strokeRgb, {r, g, b})) {
+                    return stroke.color;
+                }
+            }
+            return null;
+        }
+
+        function colorMatches(color1, color2) {
+            // Porównuj kolory z tolerancją
+            const tolerance = 50;
+            return Math.abs(color1.r - color2.r) < tolerance &&
+                   Math.abs(color1.g - color2.g) < tolerance &&
+                   Math.abs(color1.b - color2.b) < tolerance;
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function redrawCanvas() {
+            if (!heartCtx) return;
+            
+            // Wyczyść canvas
+            heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+            
+            // Rysuj tło
+            heartCtx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            heartCtx.fillRect(0, 0, heartCanvas.width, heartCanvas.height);
+            
+            // Rysuj outline serca
+            const canvas = heartCanvas;
+            const ctx = heartCtx;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 + 30;
+            const scale = 7.5;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            drawSmoothHeartPath(ctx, centerX, centerY, scale);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Rysuj wszystkie zachowane stroke'i
+            heartStrokes.forEach(stroke => {
+                if (stroke.points.length > 0) {
+                    heartCtx.strokeStyle = stroke.color;
+                    heartCtx.lineWidth = 8;
+                    heartCtx.lineCap = 'round';
+                    heartCtx.lineJoin = 'round';
+                    
+                    heartCtx.beginPath();
+                    heartCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+                    for (let i = 1; i < stroke.points.length; i++) {
+                        heartCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+                    }
+                    heartCtx.stroke();
+                }
+            });
+        }
+
+        function setHeartColor(color) {
+            heartCurrentColor = color;
+        }
+
+        function drawHeartOutline() {
+            if (!heartCtx) return;
+            
+            const canvas = heartCanvas;
+            const ctx = heartCtx;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 + 30;
+            const scale = 7.5;
+
+            // Clear background
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw heart outline
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            drawSmoothHeartPath(ctx, centerX, centerY, scale);
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        function drawSmoothHeartPath(ctx, centerX, centerY, scale) {
+            const steps = 200;
+            for (let i = 0; i <= steps; i++) {
+                const t = (Math.PI * 2 * i) / steps;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                const px = centerX + x * scale;
+                const py = centerY - y * scale;
+                if (i === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+        }
+
+        function completeColorHeart() {
+            const dayToShow = window.currentSelectedDay || getCurrentDay();
+            const puzzle = getPuzzleForDay(dayToShow);
+            saveSolvedDay(dayToShow);
+            document.getElementById('puzzleHint').textContent = '✅ Piękne serce! Oto Twoja wskazówka:';
+            document.getElementById('unlockedHint').style.display = 'block';
+            document.getElementById('hintText').textContent = puzzle.hint;
+            updateCalendar();
+            updateAllHints();
+            heartCanvas.removeEventListener('mousedown', startDrawing);
+            heartCanvas.removeEventListener('mousemove', draw);
+            heartCanvas.removeEventListener('mouseup', stopDrawing);
+            heartCanvas.removeEventListener('mouseout', stopDrawing);
+        }
+
+        // Update countdown immediately and then every second
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Verify data persistence on page load
+        window.addEventListener('beforeunload', function() {
+            const solvedDays = getSolvedDays();
+            const countdownStarted = localStorage.getItem('countdownStarted');
+            const valentineShown = localStorage.getItem('valentineShown');
+            console.log('Data before leaving page:', { solvedDays, countdownStarted, valentineShown });
+        });
+
+        // Log stored data on page load
+        console.log('Page loaded with data:', {
+            solvedDays: getSolvedDays(),
+            countdownStarted: localStorage.getItem('countdownStarted'),
+            valentineShown: localStorage.getItem('valentineShown')
+        });
+    </script>
+</body>
+</html>
