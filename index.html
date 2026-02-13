@@ -1647,7 +1647,7 @@
             lockedDiv.style.display = 'none';
             contentDiv.style.display = 'none';
 
-            if (!getPuzzleForDay(today)) {
+            if (!getPuzzleForDay(today) && !window.currentSelectedDay) {
                 window.currentSelectedDay = 2;
             }
 
