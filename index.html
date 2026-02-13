@@ -13,7 +13,6 @@
     <div class="container">
         <div class="locked" id="locked">
             <div class="lock-icon">🔒</div>
-            <div class="countdown" id="countdown"></div>
         </div>
 
         <div class="puzzle-section" id="puzzleSection" style="display: none;">
@@ -151,14 +150,6 @@
             </div>
         </div>
 
-        <div id="countdownPage" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #ffb6d9 0%, #ff69b4 50%, #ff1493 100%); z-index: 1000; justify-content: center; align-items: center; flex-direction: column;">
-            <div style="text-align: center; color: white;">
-                <div id="countdownTimer" style="font-size: 56px; font-weight: normal; margin-bottom: 40px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-family: 'Menlo', 'Monaco', 'Courier New', monospace;">0d 0h 0m 0s</div>
-            </div>
-        </div>
-
-        <button id="proceedFixedBtn" style="display: none; position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; font-size: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 500; transition: all 0.3s ease;" onclick="proceedToCountdown()">
-        </button>
     </div>
 
     <script>
@@ -182,10 +173,8 @@
             { day: 11, question: "Stwórz własną walentynkę – przeciągnij i upuść elementy!", type: "dragDropCard", hint: "Jutro!" },
         ];
 
-        const unlockDate = new Date('2026-02-12T16:00:00').getTime();
         const lockedDiv = document.getElementById('locked');
         const contentDiv = document.getElementById('content');
-        const countdownDiv = document.getElementById('countdown');
         const puzzleSection = document.getElementById('puzzleSection');
         const noBtn = document.getElementById('noBtn');
         const responseDiv = document.getElementById('response');
@@ -262,8 +251,7 @@
         }
 
         function isPuzzleDayUnlocked(day) {
-            const today = getCurrentDay();
-            return day <= today;
+            return true;
         }
 
         function saveSolvedDay(day) {
@@ -1615,7 +1603,6 @@
 
         function resetProgress() {
             localStorage.removeItem('solvedDays');
-            localStorage.removeItem('countdownStarted');
             window.currentSelectedDay = null;
             imagePuzzleContainer.classList.remove('solved');
             document.getElementById('unlockedHint').style.display = 'none';
@@ -1628,23 +1615,9 @@
             showPuzzle();
         }
 
-        function proceedToCountdown() {
-            localStorage.setItem('countdownStarted', 'true');
-            updateCountdown();
-        }
-
-        function proceedToValentine() {
-            localStorage.setItem('valentineShown', 'true');
-            updateCountdown();
-        }
-
         function updateCountdown() {
-            const now = new Date().getTime();
-            const distance = unlockDate - now;
             const today = getCurrentDay();
             const solvedDays = getSolvedDays();
-            const countdownStarted = localStorage.getItem('countdownStarted') === 'true';
-            const valentineShown = localStorage.getItem('valentineShown') === 'true';
             const allDaysCompleted = solvedDays.length === 10 && 
                 solvedDays.includes(2) && solvedDays.includes(3) && 
                 solvedDays.includes(4) && solvedDays.includes(5) && 
@@ -1652,58 +1625,20 @@
                 solvedDays.includes(8) && solvedDays.includes(9) && 
                 solvedDays.includes(10) && solvedDays.includes(11);
 
-            if (valentineShown || (allDaysCompleted && distance <= 0)) {
-                // Koniec odliczania - pokazuj pytanie Valentine's
-                document.getElementById('proceedFixedBtn').style.display = 'none';
-                document.getElementById('countdownPage').style.display = 'none';
+            if (allDaysCompleted || today >= 12) {
+                // Po ukończeniu wszystkich dni lub po 12 lutego pokazuj pytanie
                 puzzleSection.style.display = 'none';
                 lockedDiv.style.display = 'none';
                 contentDiv.style.display = 'block';
                 setupValentineQuestion();
-            } else if (allDaysCompleted && distance > 0 && countdownStarted) {
-                // Pokazuj czystą różową stronę z odliczaniem
-                document.getElementById('proceedFixedBtn').style.display = 'none';
-                document.getElementById('countdownPage').style.display = 'flex';
-                puzzleSection.style.display = 'none';
-                lockedDiv.style.display = 'none';
-                contentDiv.style.display = 'none';
-                
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                document.getElementById('countdownTimer').textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-            } else if (allDaysCompleted && distance > 0 && !countdownStarted) {
-                // Pokaż przycisk "Przejdź dalej" w prawym dolnym rogu
-                const proceedBtn = document.getElementById('proceedFixedBtn');
-                proceedBtn.textContent = 'Przejdź dalej';
-                proceedBtn.style.display = 'block';
-                document.getElementById('countdownPage').style.display = 'none';
-                puzzleSection.style.display = 'block';
-                lockedDiv.style.display = 'none';
-                contentDiv.style.display = 'none';
             } else if (today >= 2 && today <= 11) {
                 // Okres łamigłówek (2-11 lutego)
                 showPuzzle();
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                countdownDiv.innerHTML = `Za ${hours}h ${minutes}m ${seconds}s...`;
             } else {
                 // Przed 2 lutego
                 lockedDiv.style.display = 'block';
                 puzzleSection.style.display = 'none';
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                countdownDiv.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
             }
-        }
-
-        function skipToValentine() {
-            proceedToValentine();
         }
 
         function setupValentineQuestion() {
@@ -2007,23 +1942,20 @@
             heartCanvas.removeEventListener('mouseout', stopDrawing);
         }
 
-        // Update countdown immediately and then every second
+        // Update widok od razu i potem co sekundę
         updateCountdown();
         setInterval(updateCountdown, 1000);
 
         // Verify data persistence on page load
         window.addEventListener('beforeunload', function() {
             const solvedDays = getSolvedDays();
-            const countdownStarted = localStorage.getItem('countdownStarted');
-            const valentineShown = localStorage.getItem('valentineShown');
-            console.log('Data before leaving page:', { solvedDays, countdownStarted, valentineShown });
+            console.log('Data before leaving page:', { solvedDays });
         });
 
         // Log stored data on page load
         console.log('Page loaded with data:', {
             solvedDays: getSolvedDays(),
-            countdownStarted: localStorage.getItem('countdownStarted'),
-            valentineShown: localStorage.getItem('valentineShown')
+            today: getCurrentDay()
         });
     </script>
 </body>

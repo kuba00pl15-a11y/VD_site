@@ -54,12 +54,6 @@ body {
     margin-bottom: 20px;
 }
 
-.countdown {
-    font-size: 24px;
-    color: #667eea;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
 
 .locked p {
     color: #666;
@@ -147,6 +141,7 @@ body {
     margin-top: 30px;
     animation: confetti 0.6s ease;
 }
+
 
 @keyframes confetti {
     0% {
@@ -1185,9 +1180,6 @@ body {
         margin-bottom: 15px;
     }
 
-    .countdown {
-        font-size: 18px;
-    }
 
     h1 {
         font-size: 24px;
@@ -1290,20 +1282,6 @@ body {
         font-size: 50px;
     }
 
-    #countdownTimer {
-        font-size: 36px !important;
-        margin-bottom: 30px !important;
-        font-family: 'Menlo', 'Monaco', 'Courier New', monospace !important;
-        font-weight: 400 !important;
-        letter-spacing: 0.5px;
-    }
-
-    #proceedFixedBtn {
-        bottom: 20px !important;
-        right: 20px !important;
-        padding: 12px 20px !important;
-        font-size: 14px !important;
-    }
 
     .hearts {
         font-size: 20px;
@@ -1379,9 +1357,6 @@ body {
         font-size: 12px;
     }
 
-    #countdownTimer {
-        font-size: 28px !important;
-    }
 
     #heading {
         font-size: 18px;
