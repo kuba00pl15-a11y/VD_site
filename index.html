@@ -152,6 +152,10 @@
 
     </div>
 
+    <button id="proceedFixedBtn" style="display: none; position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; font-size: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 500; transition: all 0.3s ease;" onclick="proceedToValentine()">
+        Przejdź dalej
+    </button>
+
     <script>
         // Łamigłówki dla każdego dnia (od 2 lutego do 12 lutego)
         const puzzles = [
@@ -1615,9 +1619,15 @@
             showPuzzle();
         }
 
+        function proceedToValentine() {
+            localStorage.setItem('valentineShown', 'true');
+            updateCountdown();
+        }
+
         function updateCountdown() {
             const today = getCurrentDay();
             const solvedDays = getSolvedDays();
+            const valentineShown = localStorage.getItem('valentineShown') === 'true';
             const allDaysCompleted = solvedDays.length === 10 && 
                 solvedDays.includes(2) && solvedDays.includes(3) && 
                 solvedDays.includes(4) && solvedDays.includes(5) && 
@@ -1625,19 +1635,29 @@
                 solvedDays.includes(8) && solvedDays.includes(9) && 
                 solvedDays.includes(10) && solvedDays.includes(11);
 
-            if (allDaysCompleted || today >= 12) {
-                // Po ukończeniu wszystkich dni lub po 12 lutego pokazuj pytanie
+            if (valentineShown) {
+                document.getElementById('proceedFixedBtn').style.display = 'none';
                 puzzleSection.style.display = 'none';
                 lockedDiv.style.display = 'none';
                 contentDiv.style.display = 'block';
                 setupValentineQuestion();
-            } else if (today >= 2 && today <= 11) {
-                // Okres łamigłówek (2-11 lutego)
-                showPuzzle();
+                return;
+            }
+
+            lockedDiv.style.display = 'none';
+            contentDiv.style.display = 'none';
+
+            if (!getPuzzleForDay(today)) {
+                window.currentSelectedDay = 2;
+            }
+
+            puzzleSection.style.display = 'block';
+            showPuzzle();
+
+            if (allDaysCompleted) {
+                document.getElementById('proceedFixedBtn').style.display = 'block';
             } else {
-                // Przed 2 lutego
-                lockedDiv.style.display = 'block';
-                puzzleSection.style.display = 'none';
+                document.getElementById('proceedFixedBtn').style.display = 'none';
             }
         }
 
@@ -1949,12 +1969,14 @@
         // Verify data persistence on page load
         window.addEventListener('beforeunload', function() {
             const solvedDays = getSolvedDays();
-            console.log('Data before leaving page:', { solvedDays });
+            const valentineShown = localStorage.getItem('valentineShown');
+            console.log('Data before leaving page:', { solvedDays, valentineShown });
         });
 
         // Log stored data on page load
         console.log('Page loaded with data:', {
             solvedDays: getSolvedDays(),
+            valentineShown: localStorage.getItem('valentineShown'),
             today: getCurrentDay()
         });
     </script>
